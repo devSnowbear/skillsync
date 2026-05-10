@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKILLSYNC — Automated Research Adviser Recommendation System</title>
+  <meta name="description" content="SKILLSYNC: A web-based automated research adviser recommendation system using skills matching algorithm for ISAT-U BSIT Capstone 2026." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-+4lWZQ+XfR4rNf1qgP9f2yXn7q7qFQzW5x1Z1j4i+3U1N0yxyE2vM+URnq1i7KQn9+G6S9vCkKx2W8UOnwN2xg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    :root {
+      --primary: #2563EB;
+      --secondary: #7C3AED;
+      --accent: #10B981;
+      --bg-dark: #0F172A;
+      --card-bg: #1E293B;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --glass: rgba(255,255,255,0.05);
+      --glass-border: rgba(255,255,255,0.1);
+      --shadow-glow: 0 10px 30px rgba(37, 99, 235, 0.25);
+      --radius-card: 16px;
+      --radius-btn: 8px;
+      --max-width: 1200px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    h1, h2, h3 {
+      font-family: "Poppins", sans-serif;
+      line-height: 1.2;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .container {
+      width: min(92%, var(--max-width));
+      margin: 0 auto;
+    }
+
+    .section {
+      padding: 80px 0;
+    }
+
+    .label {
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .section h2 {
+      font-size: 2.25rem;
+      margin-bottom: 16px;
+    }
+
+    .section p.lead {
+      color: var(--muted);
+      max-width: 800px;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(0px);
+      transition: background 0.3s ease, backdrop-filter 0.3s ease;
+    }
+
+    header.scrolled {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.2rem;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      position: relative;
+      color: var(--muted);
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text);
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      width: 0;
+      height: 2px;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .nav-links a.active::after,
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 50%, #0F172A 100%);
+      overflow: hidden;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle at center, rgba(37,99,235,0.35), transparent 60%);
+      border-radius: 50%;
+      filter: blur(40px);
+      animation: float 12s ease-in-out infinite;
+      opacity: 0.6;
+    }
+
+    .hero::after {
+      right: -200px;
+      bottom: -200px;
+      background: radial-gradient(circle at center, rgba(124,58,237,0.35), transparent 60%);
+      animation-delay: 4s;
+    }
+
+    .hero::before {
+      left: -200px;
+      top: -200px;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(20px); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+      padding: 80px 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .hero h2 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .hero p {
+      color: var(--muted);
+      margin-bottom: 24px;
+      max-width: 640px;
+    }
+
+    .cta-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border-radius: var(--radius-btn);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--text);
+      background: transparent;
+    }
+
+    .btn:hover {
+      filter: brightness(1.1);
+      transform: scale(1.02);
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .mockup {
+      position: relative;
+      margin-left: auto;
+      max-width: 520px;
+    }
+
+    .mockup-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .mockup-header {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot.red { background: #EF4444; }
+    .dot.yellow { background: #F59E0B; }
+    .dot.green { background: #10B981; }
+
+    .mockup-body {
+      display: grid;
+      gap: 12px;
+    }
+
+    .mockup-bar {
+      height: 12px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(37,99,235,0.6), rgba(124,58,237,0.5));
+    }
+
+    .mockup-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mockup-tile {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      height: 70px;
+      border-radius: 14px;
+    }
+
+    /* Cards */
+    .grid {
+      display: grid;
+      gap: 24px;
+    }
+
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-2x3 { grid-template-columns: repeat(3, 1fr); }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      margin: 12px 0 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+    }
+
+    .icon {
+      font-size: 1.6rem;
+      color: var(--accent);
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      margin-top: 40px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255,255,255,0.1);
+      transform: translateX(-50%);
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+      align-items: center;
+    }
+
+    .timeline-item:nth-child(even) .timeline-content {
+      order: 2;
+    }
+
+    .timeline-content {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      backdrop-filter: blur(16px);
+    }
+
+    .timeline-marker {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timeline-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      z-index: 2;
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* Roles */
+    .role-card ul {
+      margin-top: 12px;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    .role-badge {
+      display: inline-block;
+      background: rgba(37,99,235,0.15);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      margin-top: 6px;
+    }
+
+    /* Tech Architecture */
+    .architecture {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    .arch-box {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      position: relative;
+    }
+
+    .arch-box h3 { margin-bottom: 12px; }
+
+    .arch-arrow {
+      position: absolute;
+      right: -28px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.5rem;
+      color: var(--muted);
+    }
+
+    .tech-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .badge-pill {
+      padding: 8px 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    /* Team */
+    .team-card {
+      text-align: center;
+    }
+
+    .avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+
+    .institution {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+    }
+
+    /* Contact */
+    .contact {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+
+    .contact form {
+      margin-top: 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .contact input, .contact textarea {
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255,255,255,0.12);
+      color: var(--text);
+      outline: none;
+    }
+
+    .contact button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #0F172A;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 24px 0;
+      background: #0B1220;
+    }
+
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-content { grid-template-columns: 1fr; }
+      .timeline::before { left: 24px; }
+      .timeline-item { grid-template-columns: 1fr; }
+      .timeline-marker { justify-content: flex-start; }
+      .timeline-content { margin-left: 64px; }
+      .timeline-item:nth-child(even) .timeline-content { order: 0; }
+      .architecture { grid-template-columns: 1fr; }
+      .arch-arrow { display: none; }
+      .grid-3, .grid-2x3 { grid-template-columns: 1fr 1fr; }
+      .footer-inner { grid-template-columns: 1fr; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        position: absolute;
+        top: 70px;
+        right: 4%;
+        background: rgba(15,23,42,0.98);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        padding: 16px;
+        flex-direction: column;
+        display: none;
+      }
+      .nav-links.open { display: flex; }
+      .menu-toggle { display: flex; }
+      .grid-3, .grid-2x3 { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.6rem; }
+      .section h2 { font-size: 1.9rem; }
+      .stats { gap: 8px; }
+      .stat-pill { width: 100%; text-align: center; }
+      .institution { flex-direction: column; text-align: center; }
+      .footer-links { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header id="header">
+    <div class="container">
+      <nav>
+        <a class="logo" href="#home" aria-label="SKILLSYNC home">⚡ SKILLSYNC</a>
+        <div class="nav-links" id="navLinks">
+          <a href="#home" class="active">Home</a>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#roles">System Roles</a>
+          <a href="#tech">Tech Stack</a>
+          <a href="#team">Team</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="container hero-content">
+        <div>
+          <span class="badge">🎓 BSIT Capstone Project 2026 — ISAT-U</span>
+          <h1>SKILLSYNC</h1>
+          <h2>Automated Research Adviser Recommendation System</h2>
+          <p>An intelligent web-based platform that eliminates manual adviser selection through AI-powered skills matching — connecting students with the most qualified faculty advisers based on research compatibility, technical expertise, and workload balance.</p>
+          <div class="cta-group">
+            <a class="btn btn-primary" href="#features">Explore the System →</a>
+            <a class="btn btn-secondary" href="#how-it-works">How It Works</a>
+          </div>
+          <div class="stats">
+            <div class="stat-pill"><span class="count" data-target="96.7">0</span>% Matching Accuracy</div>
+            <div class="stat-pill"><span class="count" data-target="4">0</span>.5 Algorithm</div>
+            <div class="stat-pill">ISO 25010 Evaluated</div>
+          </div>
+        </div>
+        <div class="mockup" aria-hidden="true">
+          <div class="mockup-card">
+            <div class="mockup-header">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-bar" style="width: 90%;"></div>
+              <div class="mockup-bar" style="width: 70%;"></div>
+              <div class="mockup-grid">
+                <div class="mockup-tile"></div>
+                <div class="mockup-tile"></div>
+                <div class="mockup-tile"></div>
+              </div>
+              <div class="mockup-bar" style="width: 80%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem -->
+    <section class="section" id="problem">
+      <div class="container">
+        <div class="label">THE PROBLEM</div>
+        <h2>Manual Adviser Assignment Is Broken</h2>
+        <div class="grid grid-3 reveal">
+          <article class="card">
+            <div class="icon" style="color:#F87171">⚠️</div>
+            <h3>Expertise Mismatch</h3>
+            <p>Students are assigned advisers with little consideration for whether the faculty's specialization actually aligns with the student's project domain, leading to poor research guidance.</p>
+          </article>
+          <article class="card">
+            <div class="icon" style="color:#F87171">⚡</div>
+            <h3>Unequal Workload Distribution</h3>
+            <p>Some faculty members are overloaded with advisory groups while others are underutilized — causing mentor burnout and diminished guidance quality.</p>
+          </article>
+          <article class="card">
+            <div class="icon" style="color:#F87171">🔍</div>
+            <h3>Information Asymmetry</h3>
+            <p>Students have limited visibility into faculty expertise and availability. Department heads rely on memory and intuition rather than structured, data-driven information.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="label">THE SOLUTION</div>
+        <h2>What SKILLSYNC Does</h2>
+        <p class="lead">A fully automated, data-driven recommendation engine built for IT departments in Philippine HEIs.</p>
+        <div class="grid grid-2x3 reveal">
+          <article class="card">
+            <div class="icon">🧠</div>
+            <h3>C4.5 Skills Matching Algorithm</h3>
+            <p>Employs a decision tree algorithm achieving 96.7% accuracy to classify faculty expertise and generate ranked, compatible adviser recommendations based on entropy and information gain.</p>
+          </article>
+          <article class="card">
+            <div class="icon">📋</div>
+            <h3>Faculty Skills Registry</h3>
+            <p>A centralized MySQL database housing structured faculty profiles including technical expertise across 7 domains (Web Dev, Mobile, Networking, Data Analytics, Cybersecurity, AI/ML, IoT), each rated on a 1–5 proficiency scale.</p>
+          </article>
+          <article class="card">
+            <div class="icon">⚖️</div>
+            <h3>Workload Balancing Engine</h3>
+            <p>Automatically filters out faculty who have reached their advisory limit and demotes overloaded advisers in rankings — preventing mentor burnout and ensuring equitable distribution.</p>
+          </article>
+          <article class="card">
+            <div class="icon">🔑</div>
+            <h3>Keyword Extraction Engine</h3>
+            <p>Processes student-submitted research titles using tokenization to extract core technical requirements, which are then cross-referenced against the faculty skills registry.</p>
+          </article>
+          <article class="card">
+            <div class="icon">👤</div>
+            <h3>Role-Based Access Control</h3>
+            <p>Four distinct user roles: Student, Faculty Adviser, Department Head, and System Administrator — each with a dedicated dashboard and permissions set.</p>
+          </article>
+          <article class="card">
+            <div class="icon">📊</div>
+            <h3>Report Generation</h3>
+            <p>Department Heads can export recommendation lists and assignment data into PDF or Excel formats for institutional filing and academic documentation.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="label">THE PROCESS</div>
+        <h2>From Research Title to Perfect Match</h2>
+        <div class="timeline">
+          <div class="timeline-item reveal" style="transition-delay: 0.1s;">
+            <div class="timeline-marker"><div class="timeline-circle">1</div></div>
+            <div class="timeline-content">
+              <h3>Student Submits Research Title</h3>
+              <p>The student logs in and inputs their proposed research title and associated technical keywords through the web interface.</p>
+            </div>
+          </div>
+          <div class="timeline-item reveal" style="transition-delay: 0.2s;">
+            <div class="timeline-marker"><div class="timeline-circle">2</div></div>
+            <div class="timeline-content">
+              <h3>Keyword Extraction</h3>
+              <p>The system's Keyword Extractor parses the title input, tokenizes it, and identifies core technical domains and requirements.</p>
+            </div>
+          </div>
+          <div class="timeline-item reveal" style="transition-delay: 0.3s;">
+            <div class="timeline-marker"><div class="timeline-circle">3</div></div>
+            <div class="timeline-content">
+              <h3>Algorithm Executes</h3>
+              <p>The C4.5 Matching Engine queries the Faculty Skills Registry and calculates a compatibility score for each faculty member using proficiency weightings and information gain.</p>
+            </div>
+          </div>
+          <div class="timeline-item reveal" style="transition-delay: 0.4s;">
+            <div class="timeline-marker"><div class="timeline-circle">4</div></div>
+            <div class="timeline-content">
+              <h3>Workload Filter Applied</h3>
+              <p>The Workload Manager checks current advisory loads. Faculty who have reached their institutional advisory limit are filtered out or demoted in the rankings.</p>
+            </div>
+          </div>
+          <div class="timeline-item reveal" style="transition-delay: 0.5s;">
+            <div class="timeline-marker"><div class="timeline-circle">5</div></div>
+            <div class="timeline-content">
+              <h3>Ranked List Generated</h3>
+              <p>The system displays a prioritized list of recommended advisers, showing compatibility scores and available advisory slots.</p>
+            </div>
+          </div>
+          <div class="timeline-item reveal" style="transition-delay: 0.6s;">
+            <div class="timeline-marker"><div class="timeline-circle">6</div></div>
+            <div class="timeline-content">
+              <h3>Department Head Finalizes</h3>
+              <p>The Department Head reviews the recommendation list and officially approves the final adviser assignment. All parties receive automated notifications.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roles -->
+    <section class="section" id="roles">
+      <div class="container">
+        <div class="label">USER ROLES</div>
+        <h2>Built for Everyone in the Department</h2>
+        <div class="grid grid-3 reveal">
+          <article class="card role-card">
+            <div class="icon">🎓</div>
+            <h3>Student</h3>
+            <span class="role-badge">Student</span>
+            <ul>
+              <li>Submit research title and keywords</li>
+              <li>View system-generated ranked adviser recommendations</li>
+              <li>Refine keywords for better matching results</li>
+              <li>Receive notifications on final adviser assignment</li>
+            </ul>
+          </article>
+          <article class="card role-card">
+            <div class="icon">👨‍🏫</div>
+            <h3>Faculty Adviser</h3>
+            <span class="role-badge">Adviser</span>
+            <ul>
+              <li>Manage and update personal Skills Profile (7 technical domains, 1–5 scale)</li>
+              <li>View assigned research groups and mentees</li>
+              <li>Monitor current advisory load vs. institutional limit</li>
+            </ul>
+          </article>
+          <article class="card role-card">
+            <div class="icon">🏛️</div>
+            <h3>Department Head</h3>
+            <span class="role-badge">Department Head</span>
+            <ul>
+              <li>Review system-generated recommendation lists</li>
+              <li>Officially approve and finalize adviser assignments</li>
+              <li>Set advisory limits per faculty member</li>
+              <li>Monitor workload balance across department</li>
+              <li>Generate and export administrative reports</li>
+            </ul>
+          </article>
+          <article class="card role-card">
+            <div class="icon">🔧</div>
+            <h3>System Administrator</h3>
+            <span class="role-badge">Administrator</span>
+            <ul>
+              <li>Manage all user accounts (create, edit, delete)</li>
+              <li>Configure system-wide settings and algorithmic baselines</li>
+              <li>Maintain data security and role-based access integrity</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Architecture -->
+    <section class="section" id="tech">
+      <div class="container">
+        <div class="label">TECHNICAL STACK</div>
+        <h2>Built on a Proven, Scalable Architecture</h2>
+        <div class="architecture reveal">
+          <div class="arch-box">
+            <h3>FRONTEND</h3>
+            <p>HTML5 + CSS3 + JavaScript → Responsive UI, Role-Based Dashboards, Interactive Forms</p>
+            <span class="arch-arrow">→</span>
+          </div>
+          <div class="arch-box">
+            <h3>BACKEND</h3>
+            <p>PHP + Laravel Framework → C4.5 Matching Engine, Keyword Extractor, Workload Manager, AuthController, RecommendationController</p>
+            <span class="arch-arrow">→</span>
+          </div>
+          <div class="arch-box">
+            <h3>DATABASE</h3>
+            <p>MySQL → Faculty Skills Registry, Student Records, Assignment History, Advisory Quotas</p>
+          </div>
+        </div>
+        <div class="tech-badges">
+          <span class="badge-pill">PHP / Laravel</span>
+          <span class="badge-pill">MySQL</span>
+          <span class="badge-pill">C4.5 Algorithm</span>
+          <span class="badge-pill">ISO 25010</span>
+        </div>
+        <p class="lead" style="margin-top: 16px;">Developed using Agile Methodology with iterative sprints across Planning → Design → Development → Testing → Deployment → Review phases.</p>
+      </div>
+    </section>
+
+    <!-- Evaluation -->
+    <section class="section" id="evaluation">
+      <div class="container">
+        <div class="label">QUALITY ASSURANCE</div>
+        <h2>Evaluated Against ISO 25010 Standards</h2>
+        <p class="lead">The system's effectiveness is measured using internationally recognized software quality standards.</p>
+        <div class="grid grid-3 reveal">
+          <article class="card">
+            <div class="icon">✅</div>
+            <h3>Functional Suitability</h3>
+            <p>System accurately performs adviser matching and generates correct recommendations.</p>
+          </article>
+          <article class="card">
+            <div class="icon">⚡</div>
+            <h3>Performance Efficiency</h3>
+            <p>Real-time recommendations with minimal processing latency.</p>
+          </article>
+          <article class="card">
+            <div class="icon">🔒</div>
+            <h3>Security</h3>
+            <p>Role-based access control and secure authentication with session tokens.</p>
+          </article>
+          <article class="card">
+            <div class="icon">📱</div>
+            <h3>Usability</h3>
+            <p>Intuitive interface accommodating users with varying technical proficiency levels.</p>
+          </article>
+          <article class="card">
+            <div class="icon">🔄</div>
+            <h3>Reliability</h3>
+            <p>Consistent recommendation results across multiple sessions.</p>
+          </article>
+          <article class="card">
+            <div class="icon">🌐</div>
+            <h3>Compatibility</h3>
+            <p>Accessible via standard web browsers across all operating systems.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    <section class="section" id="team">
+      <div class="container">
+        <div class="label">THE TEAM</div>
+        <h2>Meet the Researchers</h2>
+        <div class="grid grid-3 reveal">
+          <article class="card team-card">
+            <div class="avatar">VG</div>
+            <h3>Vince Harry M. Gelogo</h3>
+            <p class="role-badge">Lead Researcher</p>
+          </article>
+          <article class="card team-card">
+            <div class="avatar">AG</div>
+            <h3>Arbee G. Gevela</h3>
+            <p class="role-badge">Co-Researcher</p>
+          </article>
+          <article class="card team-card">
+            <div class="avatar">DT</div>
+            <h3>Dave Hancen Tipolo</h3>
+            <p class="role-badge">Co-Researcher</p>
+          </article>
+        </div>
+        <div class="institution reveal">
+          <div class="icon" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></div>
+          <div>
+            <h3>Iloilo Science and Technology University</h3>
+            <p class="lead">Miagao, Iloilo, Philippines</p>
+            <p class="lead">College of Information Technology Education</p>
+            <p class="lead">Bachelor of Science in Information Technology — 2026</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section contact" id="contact">
+      <div class="container">
+        <h2>Interested in SKILLSYNC?</h2>
+        <p class="lead">This system was developed as a capstone project for ISAT-U. For academic inquiries, collaboration, or replication studies, feel free to reach out.</p>
+        <form aria-label="Contact form">
+          <input type="text" name="name" placeholder="Your Name" aria-label="Your Name" required />
+          <input type="email" name="email" placeholder="Your Email" aria-label="Your Email" required />
+          <textarea name="message" rows="4" placeholder="Your Message" aria-label="Your Message" required></textarea>
+          <button type="submit">Send Message →</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong class="logo">⚡ SKILLSYNC</strong>
+        <div>Automated Research Adviser Recommendation System</div>
+      </div>
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#roles">System Roles</a>
+        <a href="#tech">Tech Stack</a>
+        <a href="#team">Team</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div>© 2026 Gelogo, Gevela &amp; Tipolo — ISAT-U BSIT Capstone</div>
+    </div>
+  </footer>
+
+  <script>
+    const header = document.getElementById("header");
+    const navLinks = document.getElementById("navLinks");
+    const menuToggle = document.getElementById("menuToggle");
+
+    menuToggle.addEventListener("click", () => {
+      navLinks.classList.toggle("open");
+    });
+
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 20);
+    });
+
+    // Active link
+    const sections = document.querySelectorAll("section");
+    const navItems = document.querySelectorAll(".nav-links a");
+
+    window.addEventListener("scroll", () => {
+      let current = "home";
+      sections.forEach((section) => {
+        const sectionTop = section.offsetTop - 120;
+        if (scrollY >= sectionTop) current = section.getAttribute("id");
+      });
+      navItems.forEach((a) => {
+        a.classList.remove("active");
+        if (a.getAttribute("href") === `#${current}`) a.classList.add("active");
+      });
+    });
+
+    // Intersection Observer for reveal
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("visible");
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // Counter animation
+    const counters = document.querySelectorAll(".count");
+    counters.forEach((counter) => {
+      const target = parseFloat(counter.dataset.target);
+      let current = 0;
+      const increment = target / 80;
+      const update = () => {
+        current += increment;
+        if (current >= target) {
+          counter.textContent = target.toString();
+        } else {
+          counter.textContent = current.toFixed(1);
+          requestAnimationFrame(update);
+        }
+      };
+      update();
+    });
+  </script>
+</body>
+</html>
